@@ -47,10 +47,22 @@ def paged(fn):
 
 
 def fetch_album_episodes(album):
+    # video/list returns at most 200 rows per page (aid 294: 200 on p1,
+    # 27 on p2); page until an empty page. The `pages` field is unreliable
+    # (aid 3 reports pages=4 with all 79 rows on p1), so do not trust it.
     for attempt in range(1, RETRIES + 1):
         try:
-            res = video_list(album["id"])
-            return res.get("data", {}).get("rows") or []
+            rows = []
+            page = 1
+            while True:
+                res = video_list(album["id"], page=page)
+                chunk = res.get("data", {}).get("rows") or []
+                if not chunk:
+                    break
+                rows.extend(chunk)
+                page += 1
+                sleep(50)
+            return rows
         except Exception as err:
             if attempt == RETRIES:
                 msg = str(err).strip()

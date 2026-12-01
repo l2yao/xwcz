@@ -48,8 +48,8 @@ def album_list(cid, page=1):
     return request("album/list", {"cid": cid, "page": page})
 
 
-def video_list(aid):
-    return request("video/list", {"aid": aid})
+def video_list(aid, page=1):
+    return request("video/list", {"aid": aid, "page": page})
 
 
 def video_content(eid):
